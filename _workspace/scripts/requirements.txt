@@ -1,0 +1,7 @@
+# VidGen 3D — Core Python Dependencies
+# Install with: pip install -r _workspace/scripts/requirements.txt
+# (Blender's embedded bpy/mathutils are bundled with Blender 4.5 LTS.)
+
+numpy>=1.26
+scipy>=1.11
+pillow>=10.0

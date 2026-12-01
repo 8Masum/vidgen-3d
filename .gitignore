@@ -1,0 +1,95 @@
+# ==============================================================================
+# VidGen 3D — Git Ignore Rules
+# Keeps the standalone repository clean, lightweight, and 100% original.
+# ==============================================================================
+
+# --- Personal & Topic Production Folders --------------------------------------
+# Allowlist only core repository top-level directories so all local/private
+# topic folders and their working/final media are ignored automatically.
+/*/
+!/.agents/
+!/_workspace/
+!/docs/
+/*/contents/
+/*/resources/
+
+# --- Skills Allowlist & Local Reference Frames --------------------------------
+# Track ONLY the 5 original VidGen 3D MIT skills; exclude all other local skills
+# and optional local look-dev reference frames.
+.agents/skills/*
+!.agents/skills/vidgen-3d/
+!.agents/skills/vidgen-3d-world/
+!.agents/skills/vidgen-3d-characters/
+!.agents/skills/vidgen-3d-cinema/
+!.agents/skills/vidgen-3d-audio-qa/
+.agents/skills/vidgen-3d/references/frames/
+
+# --- Heavy Downloaded Tools, CC0 Asset Library & Scratch Temp -----------------
+# Preserve empty workspace directories via .gitkeep; regenerate assets via setup
+_workspace/downloads/*
+!_workspace/downloads/.gitkeep
+
+_workspace/assets/*
+!_workspace/assets/.gitkeep
+
+_workspace/temp/*
+!_workspace/temp/.gitkeep
+
+# --- Remotion Studio & Node.js Artifacts --------------------------------------
+**/node_modules/
+_workspace/scripts/remotion-studio/.remotion/
+_workspace/scripts/remotion-studio/out/
+_workspace/scripts/remotion-studio/build/
+_workspace/scripts/remotion-studio/stills.mjs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# --- Python Artifacts ---------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Blender Backups & Heavy 3D / HDRI Binaries -------------------------------
+*.blend1
+*.blend2
+*.hdr
+*.exr
+*.glb
+*.gltf
+*.bin
+
+# --- Media Renders, Audio & Compressed Archives -------------------------------
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.zip
+*.tar.gz
+*.7z
+
+# --- OS, Editor & Environment Secrets -----------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+
+# --- Tracked Documentation Visuals --------------------------------------------
+# Explicitly preserve original CC0 look-dev previews under docs/assets/
+!docs/assets/
+!docs/assets/*.png
+!docs/assets/eevee-lookdev-preview.png
