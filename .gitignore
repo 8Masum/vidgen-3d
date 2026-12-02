@@ -14,15 +14,17 @@
 /*/resources/
 
 # --- Skills Allowlist & Local Reference Frames --------------------------------
-# Track ONLY the 5 original VidGen 3D MIT skills; exclude all other local skills
-# and optional local look-dev reference frames.
+# Track ONLY the 6 original VidGen 3D MIT skills; exclude all other local skills
+# and optional local look-dev reference frames or sample clips.
 .agents/skills/*
 !.agents/skills/vidgen-3d/
 !.agents/skills/vidgen-3d-world/
 !.agents/skills/vidgen-3d-characters/
 !.agents/skills/vidgen-3d-cinema/
 !.agents/skills/vidgen-3d-audio-qa/
+!.agents/skills/xray/
 .agents/skills/vidgen-3d/references/frames/
+.agents/skills/xray/references/samples/
 
 # --- Heavy Downloaded Tools, CC0 Asset Library & Scratch Temp -----------------
 # Preserve empty workspace directories via .gitkeep; regenerate assets via setup

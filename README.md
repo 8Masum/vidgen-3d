@@ -27,6 +27,7 @@
 - **Remotion 4 Instant-Edit 2D Overlays** — Decoupled `<OffthreadVideo>` 2D compositor (`VidGenComposite.tsx`) layering bold pop captions (`y = 68.5–71.5%` vertical-video safe zone), dark-glass neon status pills, progress mini-maps, optical transitions (`FogWipeOverlay`, `SunGlareWhiteout`, `BinocularApertureMask`, `WhiteFlashOverlay`, `TimelapseStrobe`), and optional end-card CTAs—letting you iterate on copy and timing in seconds with **zero 3D re-rendering**.
 - **4-Layer Acoustic Soundscapes ("Soundings")** — Pure-Python (`numpy` + `scipy` + `ffmpeg`) procedural sound engine layering (1) high-passed **voiceover**, (2) **6 stereo environmental ambience beds** (`city_street`, `tropical_beach`, `cafe_crowd`, `nature_day`, `night_crickets`, `rain_ambience`), (3) **16 frame-locked deterministic Foley SFX**, and (4) VO-ducked **adaptive multi-act underscore** (`pizzicato`, `tension`, `hologram`, `triumph`) with `0.3 s` pre-punchline mute windows—mastered via two-pass EBU R128 `loudnorm` to **`-14.0 LUFS`** (`broadcast`) or **`-11.0 LUFS`** (`mobile-hot`).
 - **Automated Visual & Loudness QA Gate** — Post-render `qa_audit.py` verifies `9:16` resolution, `30 fps`, EBU R128 loudness (`LUFS` / `LRA` / true peak), black/white/frozen frames, `p5/p95` tonal contrast, and lower-third caption safe-zone compliance, generating `qa_report.json`, `contact_sheet_1fps.png`, and `key_beats_grid.png`.
+- **X-Ray Style Reverse-Engineering Skill** — Drop **3–7 reference videos** (sweet spot: **5**) and run [`xray`](.agents/skills/xray/SKILL.md) to forensically extract luma/shadow-hue curves, multi-mood palettes, outline/ink splits, effective animated FPS, camera kinetics, caption bands, and audio profiles into a drop-in **Style Pack** (`STYLE_DNA.md`, Blender `moods_generated.py`, Remotion `overlay_theme.ts`, `qa_thresholds.json`) verified via closed-loop look-dev comparison (`xray_compare.py`).
 
 ---
 
@@ -43,9 +44,9 @@ flowchart LR
 
 ---
 
-## 5-Skill Architecture
+## 6-Skill Architecture
 
-VidGen 3D is organized as a modular 5-skill AI-agent & CLI production suite under `.agents/skills/`:
+VidGen 3D is organized as a modular 6-skill AI-agent & CLI production suite under `.agents/skills/`:
 
 | Skill | Responsibility | Core Tooling & Templates |
 |---|---|---|
@@ -54,6 +55,7 @@ VidGen 3D is organized as a modular 5-skill AI-agent & CLI production suite unde
 | [`vidgen-3d-characters`](.agents/skills/vidgen-3d-characters/SKILL.md) | Solidify-outlined 3D characters, 3D hats & 18 PIL face decals | `character_builder.py`, `face_decals.py`, `RIG_AND_EXPRESSIONS.md` |
 | [`vidgen-3d-cinema`](.agents/skills/vidgen-3d-cinema/SKILL.md) | Camera glides/whip-pans, X-ray shaders & Remotion 2D overlays | `cinema_vfx.py`, `VidGenComposite.tsx`, `overlays.tsx`, `transitions.tsx` |
 | [`vidgen-3d-audio-qa`](.agents/skills/vidgen-3d-audio-qa/SKILL.md) | 4-layer soundscapes, headless EEVEE/Remotion render & QA audit | `render_blender.py`, `audio_engine.py`, `render_video.mjs`, `qa_audit.py` |
+| [`xray`](.agents/skills/xray/SKILL.md) | Reverse engineer any video style from 3–7 references into a portable Style Pack | `xray_scan.py`, `xray_build_pack.py`, `xray_compare.py`, `EXTRACTION_RUBRIC.md` |
 
 ---
 
@@ -67,7 +69,8 @@ vidgen-3d/
 │       ├── vidgen-3d-world/       # Blender EEVEE world builder, asset loader & 9 moods
 │       ├── vidgen-3d-characters/  # Solidify-outlined 3D character rigs & 18 face decals
 │       ├── vidgen-3d-cinema/      # Camera DOF/VFX & Remotion 2D compositor templates
-│       └── vidgen-3d-audio-qa/    # Soundscape engine, headless renderers & QA auditor
+│       ├── vidgen-3d-audio-qa/    # Soundscape engine, headless renderers & QA auditor
+│       └── xray/                  # Multi-video style reverse-engineering & look-dev calibration
 ├── _workspace/
 │   ├── assets/                    # Populated locally by fetch_cc0_assets.py (gitignored)
 │   ├── downloads/                 # Optional portable Blender 4.5 LTS location (gitignored)
@@ -130,10 +133,20 @@ bash _workspace/scripts/setup.sh
 python .agents/skills/vidgen-3d-audio-qa/scripts/render_blender.py --help
 python .agents/skills/vidgen-3d-audio-qa/scripts/audio_engine.py --help
 python .agents/skills/vidgen-3d-audio-qa/scripts/qa_audit.py --help
+python .agents/skills/xray/scripts/xray_scan.py --help
+python .agents/skills/xray/scripts/xray_build_pack.py --help
+python .agents/skills/xray/scripts/xray_compare.py --help
 node .agents/skills/vidgen-3d-audio-qa/scripts/render_video.mjs --help
 ```
 
-### 3. Build Your First Short
+### 3. Reverse Engineer Any Style With X-Ray (Optional)
+
+Drop 3–7 reference videos (sweet spot: **5**) into `<style-name>/resources/refs/` (automatically gitignored) and follow [`.agents/skills/xray/SKILL.md`](.agents/skills/xray/SKILL.md):
+1. Run `xray_scan.py --inputs <style-name>/resources/refs --out-dir <style-name>/resources/xray` to measure palettes, moods, ink split, motion kinetics, caption Y-band, and loudness.
+2. Inspect the 3 visual sheets (`cross_video_overview.png`, `mood_clusters_sheet.png`, `detail_crops_sheet.png`) and compile a portable **Style Pack** via `xray_build_pack.py`.
+3. Calibrate your first test still side-by-side via `xray_compare.py` before rendering full shorts.
+
+### 4. Build Your First Short
 
 Follow the 6-step pipeline in [`.agents/skills/vidgen-3d/SKILL.md`](.agents/skills/vidgen-3d/SKILL.md):
 1. Create `<topic-name>/resources/` and `<topic-name>/contents/`.

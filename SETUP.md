@@ -153,6 +153,9 @@ Run these commands from the repository root to verify every pipeline script pars
 python .agents/skills/vidgen-3d-audio-qa/scripts/render_blender.py --help
 python .agents/skills/vidgen-3d-audio-qa/scripts/audio_engine.py --help
 python .agents/skills/vidgen-3d-audio-qa/scripts/qa_audit.py --help
+python .agents/skills/xray/scripts/xray_scan.py --help
+python .agents/skills/xray/scripts/xray_build_pack.py --help
+python .agents/skills/xray/scripts/xray_compare.py --help
 node .agents/skills/vidgen-3d-audio-qa/scripts/render_video.mjs --help
 ```
 
