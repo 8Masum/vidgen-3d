@@ -1,6 +1,6 @@
 # VidGen 3D
 
-**Stylized 3D vertical animated short production studio (`9:16`, `30 fps`)** powered by **Blender 4.5 LTS EEVEE Next**, **CC0 3D asset kits & Poly Haven HDRIs**, **Remotion 4 2D compositing**, a **4-layer procedural soundscape engine**, and **automated visual & loudness QA**.
+**Stylized 3D vertical animated short production studio (`9:16`, `30 fps`)** powered by **Blender 4.5 LTS EEVEE Next**, **X-Ray multi-video style reverse engineering**, **CC0 3D asset kits & Poly Haven HDRIs**, **Remotion 4 2D compositing**, a **4-layer procedural soundscape engine**, and **automated visual & loudness QA**.
 
 <p align="center">
   <a href="https://www.blender.org/download/lts/4-5/"><img src="https://img.shields.io/badge/Blender-4.5%20LTS%20EEVEE-F5792A?style=flat-square&logo=blender&logoColor=white" alt="Blender 4.5 LTS" /></a>
@@ -35,6 +35,8 @@
 
 ```mermaid
 flowchart LR
+    X["Optional: X-Ray<br/>(3–7 Ref Videos -> Style Pack:<br/>moods_generated.py + overlay_theme.ts)"] -.-> B
+    X -.-> D
     A["Script & Beat Sheet<br/>(SCRIPT.md + cues.json)"] --> B["Blender 4.5 EEVEE<br/>(3-Layer PBR World +<br/>Solidify Characters + VFX)"]
     A --> C["4-Layer Audio Engine<br/>(VO + Ambience + 16 Foley +<br/>Underscore -> -14 LUFS)"]
     B --> D["Remotion 2D HUD / Composite<br/>(Pop Captions, Glass Pills,<br/>Transitions + Audio Mux)"]

@@ -33,6 +33,7 @@ VidGen 3D combines **Blender 4.5 LTS EEVEE Next** (scripted via Python `bpy` wit
 
 | Stage / Need | Companion Skill | Primary Blender & Remotion Tooling |
 |---|---|---|
+| Reverse engineer a custom visual style from 3–7 reference videos | [`xray`](../xray/SKILL.md) | `scripts/xray_scan.py`, `xray_build_pack.py`, `xray_compare.py` → portable Style Pack |
 | 3-layer PBR worlds, CC0 `.glb` kits, HDRIs, 9 moods, volumetrics | [`vidgen-3d-world`](../vidgen-3d-world/SKILL.md) | `templates/blender/moods.py`, `asset_loader.py`, `world_builder.py` |
 | Solidify-outlined 3D characters, 3D hats, 18 face decals, acting | [`vidgen-3d-characters`](../vidgen-3d-characters/SKILL.md) | `templates/blender/character_builder.py`, `face_decals.py` |
 | Camera glides/whip-pans, X-ray shaders, Remotion 2D overlays | [`vidgen-3d-cinema`](../vidgen-3d-cinema/SKILL.md) | `templates/blender/cinema_vfx.py`, `templates/remotion/VidGenComposite.tsx`, `overlays.tsx`, `transitions.tsx` |
@@ -44,7 +45,8 @@ Deep references: [`references/STYLE_DNA.md`](./references/STYLE_DNA.md) · [`ref
 
 ### 1. Topic Check & Preset Lock
 - Confirm `<topic-name>/resources/` and `<topic-name>/contents/` per `AGENTS.md`.
-- Lock: **Resolution** (`720×1280` default / `1080×1920`), **Mood Arc** (2–5 moods from `moods.py`), **Character Tier** (`peach-tube` or `ivory-stick`), **Camera Grammar** (`glider`, `whip-hybrid`, `fast-cut`), **Ambience Bed**, and **Overlays** (`pop-captions`, `dark-glass-hud`, optional `EndCardCta`).
+- **Custom Style Pack (Optional):** If the user supplied 3–7 reference videos to clone a custom look, run [`xray`](../xray/SKILL.md) first to generate `<topic>/resources/style-pack/` (`moods_generated.py`, `overlay_theme.ts`, `audio_profile.json`, `qa_thresholds.json`), then import those drop-in modules in Steps 3–6 below.
+- Lock: **Resolution** (`720×1280` default / `1080×1920`), **Mood Arc** (2–5 moods from `moods.py` or `moods_generated.py`), **Character Tier** (`peach-tube` or `ivory-stick`), **Camera Grammar** (`glider`, `whip-hybrid`, `fast-cut`), **Ambience Bed**, and **Overlays** (`pop-captions`, `dark-glass-hud`, optional `EndCardCta`).
 
 ### 2. Story, Beat Sheet & Soundscape Plan
 - Draft `<topic>/resources/SCRIPT.md` using [`templates/starter/SCRIPT_TEMPLATE.md`](./templates/starter/SCRIPT_TEMPLATE.md) and [`references/STORY_GRAMMAR.md`](./references/STORY_GRAMMAR.md).

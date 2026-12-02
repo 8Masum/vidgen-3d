@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     VidGen 3D — Optional Windows Environment Check & Dependency Bootstrapper.
 
@@ -238,7 +238,7 @@ $ffprobeCmd = Get-Command 'ffprobe' -ErrorAction SilentlyContinue
 if ($ffprobeCmd) {
     Write-Ok "FFprobe ($($ffprobeCmd.Source))"
 } else {
-    Write-WarnMsg "FFprobe not found on PATH (usually bundled with FFmpeg; required by qa_audit.py)."
+    Write-WarnMsg "FFprobe not found on PATH (usually bundled with FFmpeg; required by qa_audit.py and xray_scan.py)."
 }
 
 # --- Blender 4.2+ / 4.5 LTS ---
@@ -309,6 +309,13 @@ if ($CheckOnly) {
         Write-Ok "CC0 Asset Library populated ($CatalogPath)"
     } else {
         Write-WarnMsg "CC0 Asset Library not fetched yet (run: python _workspace\scripts\fetch_cc0_assets.py)"
+    }
+
+    $xrayScanScript = Join-Path $RepoRoot '.agents\skills\xray\scripts\xray_scan.py'
+    if (Test-Path $xrayScanScript) {
+        Write-Ok "X-Ray Style Reverse-Engineering skill present (.agents\skills\xray\)"
+    } else {
+        Write-WarnMsg "X-Ray skill scripts not found under .agents\skills\xray\scripts\"
     }
 
     Write-Section "Check-Only Summary"

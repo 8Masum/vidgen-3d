@@ -173,7 +173,7 @@ fi
 if command -v ffprobe >/dev/null 2>&1; then
     log_ok "FFprobe ($(command -v ffprobe))"
 else
-    log_warn "FFprobe not found on PATH (usually bundled with FFmpeg; required by qa_audit.py)."
+    log_warn "FFprobe not found on PATH (usually bundled with FFmpeg; required by qa_audit.py and xray_scan.py)."
 fi
 
 # --- Blender 4.2+ / 4.5 LTS ---
@@ -244,6 +244,12 @@ if [ "${CHECK_ONLY}" -eq 1 ]; then
         log_ok "CC0 Asset Library populated (${CATALOG_PATH})"
     else
         log_warn "CC0 Asset Library not fetched yet (run: python3 _workspace/scripts/fetch_cc0_assets.py)"
+    fi
+
+    if [ -f "${REPO_ROOT}/.agents/skills/xray/scripts/xray_scan.py" ]; then
+        log_ok "X-Ray Style Reverse-Engineering skill present (.agents/skills/xray/)"
+    else
+        log_warn "X-Ray skill scripts not found under .agents/skills/xray/scripts/"
     fi
 
     log_section "Check-Only Summary"
