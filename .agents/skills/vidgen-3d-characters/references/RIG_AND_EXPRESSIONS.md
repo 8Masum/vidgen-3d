@@ -1,6 +1,6 @@
 # VidGen 3D — Character Rig, Proportions, Expressions & Acting Reference
 
-Load this reference when tuning proportions, choosing skin/ink palettes, configuring any of the 18 facial expressions or 10 3D hats, or authoring frame-accurate procedural acting curves in Remotion.
+Load this reference when tuning proportions, choosing skin/ink palettes, configuring any of the 18 facial expressions or 10 3D hats, or authoring frame-accurate acting curves as Blender Bezier keyframes (`templates/blender/character_builder.py`, face decals from `templates/blender/face_decals.py`).
 
 ---
 
@@ -113,7 +113,9 @@ Every hat mounts to `rig.hatMount` inside `headPivot` with `castShadow = true` a
 
 ---
 
-## 6. Procedural Acting Curve Recipes (Remotion Frame-Driven)
+## 6. Procedural Acting Curve Recipes (Frame-Driven)
+
+> **Engine note:** the numbers in this guide are engine-agnostic. Component and function names (e.g. `CameraDriver`, `PopCaptions`) come from the retired React/Three.js implementation; build them in Blender: bake each curve to keyframes at 30 fps (the TypeScript snippets below show the math).
 
 Keep all character motion 100% deterministic functions of `frame` and `fps` (`30 fps`). **Lead every expression swap and anticipation gesture by `0–3 frames` (`frameWithActingLead(wordStartFrame, 2)`)** so the face registers just before the spoken punchline hits.
 

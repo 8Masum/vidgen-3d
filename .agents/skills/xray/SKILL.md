@@ -3,7 +3,7 @@ name: xray
 description: >-
   Reverse engineer any video's visual, motion, typography, and audio craft from 3–7 reference
   videos (sweet spot: 5) into a portable, ready-to-render Style Pack (`STYLE_DNA.md`,
-  `STORY_GRAMMAR.md`, `style_pack.json`, Blender `moods_generated.py`, Remotion
+  `STORY_GRAMMAR.md`, `style_pack.json`, Blender `moods_generated.py`, HyperFrames
   `overlay_theme.ts`, `audio_profile.json`, `qa_thresholds.json`). Uses a two-brain
   workflow: deterministic Python/FFmpeg forensic measurement (`xray_scan.py`) + structured
   multimodal visual inspection + closed-loop look-dev calibration (`xray_compare.py`). Use
@@ -13,7 +13,7 @@ description: >-
 
 # X-Ray — Ground-Up Video Style Reverse Engineering
 
-**X-Ray** turns **3–7 reference videos** (sweet spot: **5**) into a verified, reusable **Style Pack** that plugs directly into VidGen 3D (Blender 4.5 EEVEE + Remotion 4 + Audio Engine + QA Gate) or a Remotion-only 2D pipeline—without guessing colors, pacing, outlines, or typography.
+**X-Ray** turns **3–7 reference videos** (sweet spot: **5**) into a verified, reusable **Style Pack** that plugs directly into VidGen 3D (Blender 4.5 EEVEE + HyperFrames 2D compositor + Audio Engine + QA Gate) or a HyperFrames-only 2D pipeline—without guessing colors, pacing, outlines, or typography.
 
 ## Core Design Principles
 
@@ -34,7 +34,7 @@ description: >-
 | [`scripts/xray_build_pack.py`](./scripts/xray_build_pack.py) | Compiles `forensics.json` + `visual_audit.json` → complete drop-in Style Pack |
 | [`scripts/xray_compare.py`](./scripts/xray_compare.py) | Closed-loop look-dev comparator (ref vs rendered still) → delta report + fix hints + side-by-side PNG |
 | [`references/EXTRACTION_RUBRIC.md`](./references/EXTRACTION_RUBRIC.md) | 10-pillar visual & editorial craft checklist for Brain B |
-| [`references/ENGINE_ROUTING_MATRIX.md`](./references/ENGINE_ROUTING_MATRIX.md) | Maps detected visual medium → Blender+Remotion, Remotion-2D, or Hybrid |
+| [`references/ENGINE_ROUTING_MATRIX.md`](./references/ENGINE_ROUTING_MATRIX.md) | Maps detected visual medium → Blender+HyperFrames, HyperFrames-2D, or Hybrid |
 | [`references/ORIGINALITY_FIREWALL.md`](./references/ORIGINALITY_FIREWALL.md) | IP safety, watermark scrubbing, and clean original archetype synthesis |
 | [`templates/visual_audit_template.json`](./templates/visual_audit_template.json) | Structured JSON template filled out by Brain B after viewing inspection sheets |
 
@@ -65,6 +65,8 @@ Check `forensics.json` immediately:
 - Note `invariants.effective_fps`, `invariants.luma`, `invariants.shadow_highlight_split`, `invariants.ink_analysis`, `invariants.camera_kinetics`, `invariants.caption_band`, `invariants.audio`, and `mood_clusters`.
 
 ### Step 3: Conduct Multimodal Visual Audit (Brain B)
+**Production-method check first (if the `rea-video` skill is installed):** before naming the medium, run rea-video on the 1–2 most representative references (`rea-video --lang en decompose <ref> -o <style-name>/resources/xray/rea/<n>`, then `rea-video summary .../breakdown.json`) and do its image review on low-confidence shots. Its per-shot verdict (live action / AI video / 3D render / 2D animation / code render / screen recording) is the starting point for `medium` and `engine_route`: pixel statistics alone can't tell an AI-generated or filmed plate from a native 3D render, and that choice decides the whole pipeline. Note it under `rea_video_verdict` in `visual_audit.json`; if you disagree with it after viewing the sheets, say why. Skip this when rea-video isn't installed.
+
 Inspect **all three** generated visual sheets using `read_file`:
 1. `<style-name>/resources/xray/visuals/cross_video_overview.png` — cross-video framing, shot cadence, consistency, recurring devices.
 2. `<style-name>/resources/xray/visuals/mood_clusters_sheet.png` — lighting moods, sky gradients, shadow chroma, glow/fog, atmosphere.
@@ -94,13 +96,13 @@ This generates:
 - `style_pack.json` — canonical machine-readable Style DNA
 - `STYLE_DNA.md` & `STORY_GRAMMAR.md` — empirical craft docs matching `vidgen-3d`
 - `moods_generated.py` — drop-in Blender 4.5 EEVEE lighting moods module (`MOODS` + `apply_lighting_mood` + `configure_eevee_engine`)
-- `overlay_theme.ts` — drop-in Remotion 4 theme tokens for captions, HUD pills, and transitions
+- `overlay_theme.ts` — drop-in HyperFrames theme tokens (read by the composite's CSS/GSAP) for captions, HUD pills, and transitions
 - `audio_profile.json` — mastering LUFS/LRA, SFX density, ducking, and punchline mute-gap config
 - `qa_thresholds.json` — calibrated pass/fail bounds for automated QA
 
 ### Step 6: Closed-Loop Look-Dev Proof (Mandatory Before Full Video!)
 Never render a full 60-second video blind. Prove the style match first:
-1. Build a lightweight single-scene look-dev test (using `moods_generated.py` + `vidgen-3d-world`/`vidgen-3d-characters` for 3D styles, or Remotion still renders using `overlay_theme.ts` for 2D styles).
+1. Build a lightweight single-scene look-dev test (using `moods_generated.py` + `vidgen-3d-world`/`vidgen-3d-characters` for 3D styles, or HyperFrames still renders using `overlay_theme.ts` for 2D styles).
 2. Render **2–3 hero stills** covering the primary mood, a secondary/climax mood, and a caption/overlay frame.
 3. Run `xray_compare.py` against the extracted Style Pack (and optionally a specific local reference frame):
 
@@ -118,7 +120,7 @@ python .agents/skills/xray/scripts/xray_compare.py \
 
 ### Step 7: Produce Full Original Videos in the Cloned Style
 Hand the verified `<style-name>/resources/style-pack/` directly into:
-- **[`vidgen-3d`](../vidgen-3d/SKILL.md)** (importing `moods_generated.py` instead of default `moods.py`, applying `overlay_theme.ts` in Remotion, and matching `audio_profile.json` + `qa_thresholds.json`) for 3D/2.5D styles, **or**
-- **Remotion 4 (`_workspace/scripts/remotion-studio/`)** directly with `overlay_theme.ts` + `audio_engine.py` + `qa_audit.py` for 2D motion-graphics / kinetic-typography styles.
+- **[`vidgen-3d`](../vidgen-3d/SKILL.md)** (importing `moods_generated.py` instead of default `moods.py`, applying `overlay_theme.ts` in the HyperFrames composite, and matching `audio_profile.json` + `qa_thresholds.json`) for 3D/2.5D styles, **or**
+- **HyperFrames** (the [`hyperframes`](../hyperframes/SKILL.md) skill) directly with `overlay_theme.ts` + `audio_engine.py` + `qa_audit.py` for 2D motion-graphics / kinetic-typography styles.
 
 Save final publishable exports ONLY under `<style-name>/contents/` and verify with `qa_audit.py`. Never commit raw reference videos or extracted reference frames to git.

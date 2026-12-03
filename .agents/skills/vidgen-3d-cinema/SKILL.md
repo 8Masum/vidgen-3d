@@ -31,7 +31,6 @@ Copy `templates/hyperframes/index.html` into `<topic>/resources/composite/` and 
   3. **End-Card CTA (`#cta-card`):** brand-agnostic optional closing CTA.
   4. Use `/hyperframes-registry` to pull any extra transitions, charts, or kinetic type blocks directly into `index.html`.
 
-*(Legacy Three.js camera/VFX fallback templates remain in `templates/cameraRig.ts` and `templates/xrayAndVfx.ts`.)*
 
 ## 3. Verification Checklist
 1. Confirm zero frozen camera holds (`>= 12 f` dead static) — every hold creeps subtly toward/around the subject.

@@ -2,7 +2,9 @@
 
 Design and implementation manual for stylized PBR miniature-diorama worlds, subterranean cutaways, practical lantern pools, volumetric spotlight cones, instanced ground dressing, and crisp diegetic 3D signage.
 
-Use alongside [`../templates/proceduralTextures.ts`](../templates/proceduralTextures.ts) and [`../templates/cutawayAndPost.tsx`](../templates/cutawayAndPost.tsx).
+Use alongside [`../templates/blender/world_builder.py`](../templates/blender/world_builder.py) and [`../templates/blender/asset_loader.py`](../templates/blender/asset_loader.py).
+> **Engine note:** the numbers in this guide are engine-agnostic. Component and function names (e.g. `CameraDriver`, `PopCaptions`) come from the retired React/Three.js implementation; build them in Blender (`world_builder.py`, `asset_loader.py`; PBR maps from the CC0 asset library instead of procedural canvas textures).
+
 
 ---
 
@@ -49,7 +51,7 @@ Use `<VolumetricCone />` for dusk watchtower searchlights, dramatic warehouse be
 
 ---
 
-## 4. Procedural PBR Textures & Material Rules (`proceduralTextures.ts`)
+## 4. Procedural PBR Textures & Material Rules (recipes)
 
 Every texture generator uses a deterministic seeded PRNG (`mulberry32` + tileable 2D fBm noise, **zero `Math.random()`**) and returns `{ map, bumpMap, roughnessMap, dispose }`. Dispose textures on unmount (`useEffect` cleanup).
 

@@ -3,7 +3,8 @@
   "style_name": "example-style",
   "source_summary": "Concise 1-2 sentence description of the visual craft extracted across the reference videos (no copyrighted channel names).",
   "medium": "stylized-3d-pbr",
-  "engine_route": "blender-eevee-remotion",
+  "engine_route": "blender-eevee-hyperframes",
+  "rea_video_verdict": "",
   "fidelity_expectation": "native-high",
   "surface_and_ink": {
     "ink_split": "subject-only",

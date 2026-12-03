@@ -5,7 +5,7 @@ description: >-
   outlines, 3D shadow-casting hats, 512x512 transparent PIL 18-expression face decals, and
   Bezier acting curves (`peach-tube` and `ivory-stick` tiers) for VidGen 3D shorts. Use
   whenever creating or upgrading 3D characters, expressions, hats, walk cycles, or acting
-  in Blender EEVEE (or Three.js fallback).
+  in Blender EEVEE.
 ---
 
 # VidGen 3D Characters — Solidify-Outlined 3D Rigs, Face Decals & Acting
@@ -32,7 +32,6 @@ Full proportions (`2.9–3.7 HH`), expression catalog, and acting curves live in
   - `render_face_decal_png(out_path, expression, skin_style, blush, freckles, mustache, glasses, goggles, sweat_drop)` — generates `512×512` transparent PNGs for all **18 expressions** (`neutral`, `smug`, `grin`, `laughing`, `deadpan`, `shocked`, `panicked-iris`, `angry-teeth`, `annoyed`, `sleepy`, `happy-arcs`, `skeptical`, `determined`, `cringing`, `holding-nose`, `yelling`, `sad`, `blinking`).
   - Automatically falls back to invoking system Python (`PIL`/Pillow) when called from Blender 4.5's bundled Python.
 
-*(Legacy Three.js fallback templates remain in `templates/characterRig.ts` and `templates/faceDecals.ts`.)*
 
 ## 3. Acting & Mounting Craft Rules
 1. **Prop Mounting:** Parent handheld props (rackets, maps, smartphones, tools) directly to `char["hand_r"]` so props track arm swings with zero floating drift.

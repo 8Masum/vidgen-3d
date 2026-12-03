@@ -1,8 +1,10 @@
 # VidGen 3D — Lighting Palettes, Shadow Tint Rules & Post Grade Targets
 
-Measured reference palettes and Three.js / R3F lighting specifications distilled across the 7-reel vertical 3D benchmark (`dayPbr` through `hologramGrid` plus the conditional `flashbackGrain` override).
+Measured reference palettes and lighting specifications distilled across the 7-reel vertical 3D benchmark (`dayPbr` through `hologramGrid` plus the conditional `flashbackGrain` override).
 
-Use this guide alongside [`../templates/lightingMoods.ts`](../templates/lightingMoods.ts) and [`../templates/cutawayAndPost.tsx`](../templates/cutawayAndPost.tsx).
+Use this guide alongside [`../templates/blender/moods.py`](../templates/blender/moods.py) (the 9 EEVEE lighting moods).
+> **Engine note:** the numbers in this guide are engine-agnostic. Component and function names (e.g. `CameraDriver`, `PopCaptions`) come from the retired React/Three.js implementation; build them in Blender EEVEE via `templates/blender/moods.py`; three.js renderer flags below map to EEVEE soft shadows and AgX/Filmic view transforms.
+
 
 ---
 
@@ -16,7 +18,7 @@ Use this guide alongside [`../templates/lightingMoods.ts`](../templates/lighting
    - **Multi-Mood Arc:** Plan **4–5 distinct lighting moods per 60 s reel** to separate setup, escalation, analogy cutaway, X-ray explanation, and climax.
 
 2. **Chromatic Cool Shadows (Zero Muddy Grey or Brown Shadows):**
-   - Always pair warm key lights with saturated cool hemisphere bounce (`hemisphereLight`) and an opposing cool fill directional light (`cool-shadow-fill` in `LightingRig`).
+   - Always pair warm key lights with saturated cool hemisphere bounce (world/sky fill) and an opposing cool fill directional light (the cool fill sun in `moods.py`).
    - **Daylight cast shadows:** Shift cerulean / slate-blue (`#183663`–`#254975` on stone, cobbles, and limestone; `#BBAFC9` cool lavender sky-fill across ivory character faces).
    - **Golden-hour / sunset shadows:** Shift deep plum-violet (`#23192A`, `#44364E`) on ground planes and cool deep teal (`#2D523F`) on foliage/enamel surfaces against warm peach-amber keys (`#FFB36B`, `#E7B365`).
    - **Torchlit courtyard shadows:** Shift rich lavender-indigo (`#484A98` / `#38396E`) opposing peach firelight (`#FFCAA6` / `#FFC691`).
@@ -57,31 +59,22 @@ When cutting to a 3–5 second everyday physics analogy, contrast both the **moo
 
 ---
 
-## 4. Practical R3F Setup Recipe
+## 4. Practical Blender Setup Recipe
 
-```tsx
-import { LightingRig, type LightingMoodId } from "./lightingMoods";
-import { SkyDome, VidGenPostStack } from "./cutawayAndPost";
+```python
+import bpy
+from moods import configure_eevee_engine, apply_lighting_mood
 
-const mood: LightingMoodId = "goldenBacklit";
-
-<>
-  <SkyDome mood={mood} />
-  <LightingRig mood={mood} shadowExtent={24} />
-  {/* World geometry (Layer 0), optional hero props (Layer 1), 3D characters (Layer 2) */}
-  <VidGenPostStack
-    mood={mood}
-    dofFocusDistance={0.025}
-    dofBokehScale={3.0}     // 0 on wide aerials; 2.5–5.0 on CU/MS/macro shots
-    whipBlurStrength={0}    // 0..1 driven by camera whip-pan velocity
-    flashbackGrain={false}  // true ONLY on deliberate flashback beats
-    selectiveInk={false}    // true ONLY in Selective-Ink Diorama tier
-  />
-</>
+scene = bpy.context.scene
+configure_eevee_engine(scene)
+apply_lighting_mood(scene, "goldenBacklit")  # sky, warm key + cool fill, fog, Glare bloom
+# World geometry (Layer 0), hero props (Layer 1), characters (Layer 2): see world_builder.py / asset_loader.py
+# DOF: camera f/2.8–4.0 on CU/MS/macro, off on wide aerials (cinema_vfx.setup_camera_with_dof)
+# Flashback grain / selective ink: only on deliberate beats
 ```
 
 ### Shadow Frustum & Renderer Rules
-- Enable `<ThreeCanvas shadows>` with `PCFSoftShadowMap` and `ACESFilmicToneMapping`.
-- Tighten `shadowExtent` to fit the active diorama zone (`12–18` for courtyards/closeups, `22–32` for valleys) so `2048×2048` shadow texels stay crisp on character silhouettes and hat brims.
-- Keep `shadow-bias={-0.0004}` and `shadow-normalBias={0.03}` (already baked into `LightingRig`) to eliminate shadow acne on curved capsule torsos and faceted terrain.
-- For imperative Three.js setups (outside JSX), call `applyMoodToScene(scene, mood, gl)` directly.
+- EEVEE shadows on (`eevee.use_shadows = True`), view transform `AgX` (falls back to `Filmic`); `moods.py` sets both.
+- Only the warm key sun casts shadows; the cool fill sun keeps `use_shadow = False` so shadow sides stay slate-blue instead of doubling.
+- Keep sun `angle` small (crisp-soft edges) and tighten the camera clip range to the active diorama zone so character silhouettes and hat brims stay crisp.
+- Apply a mood with the helpers in `templates/blender/moods.py` rather than hand-setting lights.
