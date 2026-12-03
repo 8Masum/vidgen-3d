@@ -1,6 +1,8 @@
 # VidGen 3D Cinema — Holographic X-Ray, Hybrid VFX & Captions/HUD Spec
 
-Exact shader recipes, color hex palettes, particle physics specs, and 1080×1920 overlay geometry measured across the 7-reel benchmark. All implementations live in `templates/xrayAndVfx.ts` and `templates/overlays.tsx`.
+Exact shader recipes, color hex palettes, particle physics specs, and 1080×1920 overlay geometry measured across the 7-reel benchmark. 3D VFX live in `templates/blender/cinema_vfx.py` (hologram X-ray material, volumetric beams); captions and HUD live in `templates/hyperframes/index.html`.
+> **Engine note:** the numbers in this guide are engine-agnostic. Component and function names (e.g. `CameraDriver`, `PopCaptions`) come from the retired React/Three.js implementation; build them in Blender (3D VFX) or the HyperFrames composite (captions, HUD, 2D sprites).
+
 
 ---
 
@@ -27,7 +29,7 @@ Pair translucent cyan X-ray hulls with solid, warm-glowing internal parts and di
 
 ---
 
-## 2. Deterministic Hybrid 3D / 2D VFX Toolkit (`templates/xrayAndVfx.ts`)
+## 2. Deterministic Hybrid 3D / 2D VFX Toolkit (build in Blender or as HyperFrames 2D sprites)
 
 Every particle emitter uses a seeded Mulberry32 PRNG (`seed` prop) and evaluates positions analytically as a pure function of `(frame, fps)` — zero frame-to-frame mutable state and zero `Math.random()`.
 
@@ -42,7 +44,7 @@ Every particle emitter uses a seeded Mulberry32 PRNG (`seed` prop) and evaluates
 
 ---
 
-## 3. Burned-In Captions Spec (`PopCaptions` in `templates/overlays.tsx`)
+## 3. Burned-In Captions Spec (`#captions-layer` in `templates/hyperframes/index.html`)
 
 Measured across all 7 reels and scaled cleanly for `1080×1920` (automatically resizes proportionally via `useVideoConfig().width / 1080`):
 

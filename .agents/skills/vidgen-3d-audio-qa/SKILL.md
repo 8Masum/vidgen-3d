@@ -3,14 +3,14 @@ name: vidgen-3d-audio-qa
 description: >-
   Full environmental soundscape ("soundings") ambience beds, 16 deterministic Foley SFX,
   adaptive underscore + VO ducking, -14 LUFS / -11 LUFS mastering, headless Blender 4.5
-  EEVEE rendering, Remotion 2D composite rendering, and automated visual/loudness QA for
+  EEVEE rendering, HyperFrames 2D composite rendering, and automated visual/loudness QA for
   VidGen 3D vertical shorts. Use whenever rendering Blender EEVEE stills/plates, synthesizing
-  ambience/Foley/score, mastering audio, compositing Remotion overlays, or running QA audits.
+  ambience/Foley/score, mastering audio, compositing HyperFrames overlays, or running QA audits.
 ---
 
 # VidGen 3D — Soundscapes ("Soundings"), EEVEE Render, Compositing & QA
 
-Own the acoustic richness, reliable cross-platform rendering, and objective verification of every VidGen 3D video using **Blender 4.5 LTS**, **Python 3.11+ (`numpy`, `scipy`, `PIL`)**, **Node ESM + Remotion**, and **system `ffmpeg` / `ffprobe`**.
+Own the acoustic richness, reliable cross-platform rendering, and objective verification of every VidGen 3D video using **Blender 4.5 LTS**, **Python 3.11+ (`numpy`, `scipy`, `PIL`)**, **Node ESM + HyperFrames**, and **system `ffmpeg` / `ffprobe`**.
 
 Full loudness specs & cue-sheet JSON schemas live in [`references/AUDIO_MIX_SPECS.md`](./references/AUDIO_MIX_SPECS.md).
 
@@ -59,18 +59,16 @@ python ".agents/skills/vidgen-3d-audio-qa/scripts/render_blender.py" `
 
 ---
 
-## Step 4: Remotion 2D Composite & Final Audio Mux (`render_video.mjs`)
-Copy `eevee_plate.mp4` into `_workspace/scripts/remotion-studio/public/plates/`, wire `VidGenComposite.tsx` (captions, dark-glass pills, transitions, CTA), and render + mux final deliverable into `<topic>/contents/`:
+## Step 4: HyperFrames 2D Composite & Final Audio Mux (`render_video.mjs`)
+Place `eevee_plate.mp4` into `<topic>/resources/composite/assets/plate.mp4` (and `master_audio.wav` into `assets/master_audio.wav`), customize `index.html` (captions, dark-glass pills, transitions, CTA), and render final deliverable into `<topic>/contents/`:
 
 ```powershell
 node ".agents/skills/vidgen-3d-audio-qa/scripts/render_video.mjs" `
-  --entry "src/index.ts" `
-  --comp "<ProjectCompositeComp>" `
-  --audio "<topic>/resources/master_audio.wav" `
-  --scale 1 --crf 16 --fps 30 --sequence-fallback `
+  --project "<topic>/resources/composite" `
+  --quality delivery `
   --out "<topic>/contents/final-short.mp4"
 ```
-*(If no 2D Remotion overlays are needed, mux directly via `ffmpeg -y -i eevee_plate.mp4 -i master_audio.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart -shortest <out.mp4>`.)*
+*(If no 2D HyperFrames overlays are needed, mux directly via `ffmpeg -y -i eevee_plate.mp4 -i master_audio.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart -shortest <out.mp4>`.)*
 
 ---
 

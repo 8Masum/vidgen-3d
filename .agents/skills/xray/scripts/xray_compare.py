@@ -7,7 +7,7 @@ Dependencies: Python 3.11+ stdlib + numpy + scipy + pillow (PIL) ONLY.
 Compares a newly rendered test still (`--test`) against a target mood in `style_pack.json`
 and/or a reference still (`--ref`), checks exact numeric tolerances (luma p5/p50/p95,
 saturation, shadow hue angle, highlight hue angle, grain sigma, ink/edge density, and
-RGB Wasserstein distance), emits concrete Blender/Remotion tuning hints, and writes:
+RGB Wasserstein distance), emits concrete Blender/HyperFrames tuning hints, and writes:
   - lookdev_diff.json
   - lookdev_side_by_side.png
 Exits 0 on pass, 1 on calibration fail (unless --no-fail is set).

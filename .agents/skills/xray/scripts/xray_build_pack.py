@@ -5,7 +5,7 @@ X-Ray — Portable Style Pack Synthesizer.
 Dependencies: Python 3.11+ stdlib ONLY.
 
 Merges Brain A (`forensics.json` from xray_scan.py) + optional Brain B (`visual_audit.json`)
-into a drop-in Style Pack compatible with VidGen 3D (Blender 4.5 EEVEE + Remotion 4 +
+Into a drop-in Style Pack compatible with VidGen 3D (Blender 4.5 EEVEE + HyperFrames +
 Audio Engine + QA Audit):
   - style_pack.json
   - STYLE_DNA.md
@@ -204,9 +204,9 @@ def merge_defaults(forensics: dict[str, Any], audit: dict[str, Any] | None, styl
     # Medium & route defaults
     medium = aud.get("medium", "stylized-3d-pbr")
     engine_route = aud.get("engine_route") or (
-        "remotion-2d" if medium in ("2d-motion-graphics", "whiteboard-sketch")
-        else ("remotion-2d-pil" if medium == "mixed-collage"
-        else ("hybrid-external-plates" if medium == "live-action-hud" else "blender-eevee-remotion"))
+        "hyperframes-2d" if medium in ("2d-motion-graphics", "whiteboard-sketch")
+        else ("hyperframes-2d-pil" if medium == "mixed-collage"
+        else ("hybrid-external-plates" if medium == "live-action-hud" else "blender-eevee-hyperframes"))
     )
 
     surf_aud = aud.get("surface_and_ink", {})
@@ -660,8 +660,8 @@ def render_overlay_theme_ts(pack: dict[str, Any]) -> str:
         "moodPalettes": palettes,
     }
     return (
-        f"// X-Ray Auto-Generated Remotion 4 Overlay Theme — Style: {pack['style_name']}\n"
-        f"// Import directly inside `_workspace/scripts/remotion-studio/` compositions.\n\n"
+        f"// X-Ray Auto-Generated HyperFrames 2D Overlay Theme — Style: {pack['style_name']}\n"
+        f"// Import or reference inside your HyperFrames `<topic>/resources/composite/` project.\n\n"
         f"export const OVERLAY_THEME = {json.dumps(theme_obj, indent=2)} as const;\n\n"
         f"export type OverlayTheme = typeof OVERLAY_THEME;\n"
     )

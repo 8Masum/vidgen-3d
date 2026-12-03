@@ -37,12 +37,8 @@ _workspace/assets/*
 _workspace/temp/*
 !_workspace/temp/.gitkeep
 
-# --- Remotion Studio & Node.js Artifacts --------------------------------------
+# --- Node.js Artifacts ---------------------------------------------------------
 **/node_modules/
-_workspace/scripts/remotion-studio/.remotion/
-_workspace/scripts/remotion-studio/out/
-_workspace/scripts/remotion-studio/build/
-_workspace/scripts/remotion-studio/stills.mjs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

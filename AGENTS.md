@@ -11,13 +11,13 @@ vidgen-3d/
 │       ├── vidgen-3d/             # Master VidGen 3D orchestrator skill
 │       ├── vidgen-3d-world/       # 3-layer PBR worlds, CC0 kits, HDRIs & 9 lighting moods
 │       ├── vidgen-3d-characters/  # Solidify-outlined 3D rigs, hats & 18 PIL face decals
-│       ├── vidgen-3d-cinema/      # EEVEE camera/X-ray VFX & Remotion 2D compositor
+│       ├── vidgen-3d-cinema/      # EEVEE camera/X-ray VFX & HyperFrames 2D compositor
 │       ├── vidgen-3d-audio-qa/    # 4-layer soundscapes, headless render & QA auditor
 │       └── xray/                  # Ground-up multi-video style reverse-engineering engine
 ├── _workspace/                    # Shared agent workspace (reusable scripts, pulled tools, shared assets, temp files)
 │   ├── assets/                    # Reusable shared assets (CC0 HDRIs, PBR textures, 3D kits, fonts, overlays)
 │   ├── downloads/                 # External tools & binaries pulled for general use (e.g. portable Blender 4.5 LTS)
-│   ├── scripts/                   # Reusable generation, bootstrap, asset-fetch & Remotion studio scripts
+│   ├── scripts/                   # Reusable generation, bootstrap, asset-fetch & setup scripts
 │   └── temp/                      # Scratch/intermediate working files (safe to clean up)
 ├── docs/                          # Documentation assets (e.g. original EEVEE look-dev previews)
 ├── <topic-name>/                  # One folder per distinct content purpose/topic (kebab-case, e.g. `product-launch`)

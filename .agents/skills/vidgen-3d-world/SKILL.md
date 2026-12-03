@@ -3,8 +3,7 @@ name: vidgen-3d-world
 description: >-
   Builds lush 3-layer stylized PBR 3D worlds in Blender 4.5 EEVEE Next with real CC0 `.glb`
   models, Poly Haven 1K HDRIs, PBR texture maps, 9 cinematic lighting moods with cool
-  shadows, atmospheric volumetric depth fog, diegetic 3D signs, and AgX Fog Glow bloom
-  (plus optional Three.js fallback modules). Use during the world/background stage of
+  shadows, atmospheric volumetric depth fog, diegetic 3D signs, and AgX Fog Glow bloom. Use during the world/background stage of
   vidgen-3d, or whenever designing rich foreground/midground/background 3D sets, tuning
   EEVEE lighting moods, or loading `.glb` assets from `_workspace/assets/`.
 ---
@@ -29,7 +28,6 @@ Never render a hero standing on an empty flat plane. Every exterior or interior 
 | [`templates/blender/asset_loader.py`](./templates/blender/asset_loader.py) | `load_catalog`, `find_glb`, `import_glb_prop`, `make_pbr_material`, `add_diegetic_sign` | Queries `_workspace/assets/CATALOG.json`, imports `.glb` kits cleanly under animated Empty parents, builds Principled BSDF materials from Poly Haven diffuse/normal/roughness maps, and builds beveled diegetic signs |
 | [`templates/blender/world_builder.py`](./templates/blender/world_builder.py) | `reset_scene`, `build_ground_and_far_hills`, `populate_layered_background_street` | One-call 3-layer ground/hills/boulevard + `.glb` street dressing starter ready to customize per story |
 
-*(Legacy WebGL/Three.js fallback templates remain in `templates/lightingMoods.ts`, `proceduralTextures.ts`, and `cutawayAndPost.tsx` for lightweight web-only scenes.)*
 
 ## 3. Nine Measured Lighting Moods (`MOODS` in `moods.py`)
 Full hex palettes and tonal targets (`p5 ≈ 0.10–0.15`, `p95 ≈ 0.73–0.91`) live in [`references/LIGHTING_PALETTES.md`](./references/LIGHTING_PALETTES.md) and [`references/CUTAWAYS_AND_PROPS.md`](./references/CUTAWAYS_AND_PROPS.md):

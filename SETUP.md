@@ -12,21 +12,22 @@ VidGen 3D is tuned to run reliably even on modest laptops and workstations—no 
 
 - **CPU:** 6-core modern desktop/laptop CPU (or higher)
 - **GPU:** **2 GB integrated GPU** (e.g., AMD Radeon Vega / Intel Iris) or any Vulkan/OpenGL-capable discrete GPU supporting Blender 4.5 EEVEE Next
-- **RAM:** 8 GB minimum (16 GB recommended when running Blender + Remotion Chromium back-to-back)
-- **Disk Space:** ~2 GB free for portable Blender 4.5 LTS, Remotion `node_modules` + Headless Chromium, and the fetched CC0 3D asset pack
+- **RAM:** 8 GB minimum (16 GB recommended when running Blender and HyperFrames renders back-to-back)
+- **Disk Space:** ~2 GB free for portable Blender 4.5 LTS and the fetched CC0 3D asset pack
 - **Default Render Target:** **`720×1280` (`9:16`), `30 fps`, `24` EEVEE samples**, `volumetric_tile_size="8"`, and **1K** HDRIs/PBR maps—keeps VRAM comfortably under 2 GB while rendering single look-dev stills in a few seconds. Optional `1080×1920` output is supported on systems with 4 GB+ VRAM.
 
 ---
 
 ## 2. Required External Software
 
-Install these four core tools before running the bootstrap script or manual steps:
+Install these core tools before running the bootstrap script or manual steps:
 
 | Tool | Required Version | Official Download | Setup Notes |
 |---|---|---|---|
 | **Blender 4.5 LTS** | `4.5.x LTS` *(4.2+ EEVEE Next compatible)* | [blender.org/download/lts/4-5](https://www.blender.org/download/lts/4-5/) | Extract portable ZIP into `_workspace/downloads/blender/` **or** install onto system `PATH` |
 | **Python** | `3.11+` *(3.12 verified)* | [python.org/downloads](https://www.python.org/downloads/) | Ensure `python` and `pip` are on `PATH`; installs `numpy`, `scipy`, `pillow` |
-| **Node.js & npm** | `20+ LTS` | [nodejs.org](https://nodejs.org/) | Powers Remotion 4 2D compositor & Headless Chromium |
+| **Node.js & npm** | `20+ LTS` | [nodejs.org](https://nodejs.org/) | Runs the HyperFrames CLI (2D compositor) and the `.mjs` render scripts |
+| **HyperFrames skill** | latest | [https://github.com/heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Install the `hyperframes` agent skill; it provides `plugin-cli.mjs`, which `render_video.mjs` / `render_stills.mjs` call (override with `HYPERFRAMES_CLI_LAUNCHER`) |
 | **FFmpeg & FFprobe** | `6.0+` | [ffmpeg.org/download.html](https://ffmpeg.org/download.html) | Both `ffmpeg` and `ffprobe` must be available on `PATH` |
 
 ### Quick Install Tips
@@ -52,7 +53,7 @@ Once Blender, Python, Node.js, and FFmpeg are installed, you can verify your env
 # 1. Dry-run prerequisite check (installs nothing)
 powershell -ExecutionPolicy Bypass -File _workspace/scripts/setup.ps1 -CheckOnly
 
-# 2. Full bootstrap (Python deps + Remotion Studio + Headless Chromium + CC0 3D assets)
+# 2. Full bootstrap (Python deps + HyperFrames check + CC0 3D assets)
 powershell -ExecutionPolicy Bypass -File _workspace/scripts/setup.ps1
 ```
 
@@ -62,17 +63,17 @@ powershell -ExecutionPolicy Bypass -File _workspace/scripts/setup.ps1
 # 1. Dry-run prerequisite check (installs nothing)
 bash _workspace/scripts/setup.sh --check-only
 
-# 2. Full bootstrap (Python deps + Remotion Studio + Headless Chromium + CC0 3D assets)
+# 2. Full bootstrap (Python deps + HyperFrames check + CC0 3D assets)
 bash _workspace/scripts/setup.sh
 ```
 
 What the bootstrapper automates:
 1. Verifies `python` (3.11+), `node` (20+), `npm`, `ffmpeg`, and Blender 4.5 LTS (`_workspace/downloads/blender/` or `PATH`).
 2. Installs Python packages from [`_workspace/scripts/requirements.txt`](_workspace/scripts/requirements.txt) (`numpy>=1.26`, `scipy>=1.11`, `pillow>=10.0`).
-3. Runs `npm install` (or `npm ci`) and `npx remotion browser ensure` inside `_workspace/scripts/remotion-studio/`.
+3. Checks that the HyperFrames CLI launcher (`plugin-cli.mjs` from the `hyperframes` skill) is installed.
 4. Executes [`_workspace/scripts/fetch_cc0_assets.py`](_workspace/scripts/fetch_cc0_assets.py) to populate `_workspace/assets/` and write `_workspace/assets/CATALOG.json`.
 
-*(Both scripts also accept `--CheckOnly` / `--check-only` as well as `--skip-python`, `--skip-remotion`, and `--skip-assets` to run individual stages selectively.)*
+*(Both scripts also accept `--CheckOnly` / `--check-only` as well as `--skip-python`, `--skip-hyperframes` (old `--skip-remotion` still works), and `--skip-assets` to run individual stages selectively.)*
 
 ---
 
@@ -116,16 +117,13 @@ Install the three required libraries (`numpy`, `scipy`, `pillow`):
 pip install -r _workspace/scripts/requirements.txt
 ```
 
-### Step 3: Install Remotion Studio & Headless Chromium
+### Step 3: Install the HyperFrames Skill
+
+Install the [`hyperframes`](https://github.com/heygen-com/hyperframes) agent skill into your user skills folder (`~/.agents/skills`, `~/.claude/skills` or `~/.gemini/config/skills`). Then confirm the renderers can find its CLI:
 
 ```bash
-cd _workspace/scripts/remotion-studio
-npm install
-npx remotion browser ensure
-cd ../../..
+node .agents/skills/vidgen-3d-audio-qa/scripts/render_stills.mjs --help
 ```
-
-*(On Windows PowerShell, if `.ps1` npm shims are blocked by execution policy, use `npm.cmd install` and `npx.cmd remotion browser ensure`.)*
 
 ### Step 4: Download CC0 3D Kits, 1K HDRIs & PBR Textures
 
@@ -161,21 +159,14 @@ node .agents/skills/vidgen-3d-audio-qa/scripts/render_video.mjs --help
 
 Every command above should print usage instructions and exit with status `0`.
 
-### Remotion TypeScript Type-Check
+### HyperFrames Compositor Check
 
 ```bash
-cd _workspace/scripts/remotion-studio
-npx tsc --noEmit
-cd ../../..
+node .agents/skills/vidgen-3d-audio-qa/scripts/render_video.mjs --help
+node .agents/skills/vidgen-3d-audio-qa/scripts/render_stills.mjs --help
 ```
 
-On Windows PowerShell, you can invoke the `.cmd` wrapper directly:
-
-```powershell
-Push-Location _workspace/scripts/remotion-studio
-.\node_modules\.bin\tsc.cmd --noEmit
-Pop-Location
-```
+Both should print usage and exit `0`. A "HyperFrames launcher (plugin-cli.mjs) not found" error at render time means the `hyperframes` skill isn't installed.
 
 ### Asset Catalog Sanity Check
 
@@ -196,7 +187,7 @@ Expected output:
 ## 6. Windows & Cross-Platform Troubleshooting
 
 ### PowerShell `.cmd` Wrappers & Script Execution Policy
-- If PowerShell blocks `npm`, `npx`, or `tsc` with `running scripts is disabled on this system`, invoke the `.cmd` binaries directly (`npm.cmd`, `npx.cmd`, `.\node_modules\.bin\tsc.cmd`).
+- If PowerShell blocks `npm` or `npx` with `running scripts is disabled on this system`, invoke the `.cmd` binaries directly (`npm.cmd`, `npx.cmd`).
 - To run the Windows bootstrapper without permanently changing your system execution policy, pass `-ExecutionPolicy Bypass`:
   ```powershell
   powershell -ExecutionPolicy Bypass -File _workspace/scripts/setup.ps1
@@ -206,20 +197,19 @@ Expected output:
 - **`render_blender.py`** isolates Blender's config and GPU shader disk cache inside `_workspace/downloads/blender/.user/` (`BLENDER_USER_CONFIG`, `BLENDER_USER_CACHE`, `AMD_SHADER_DISK_CACHE_DIR`, etc.) and points `TEMP`/`TMP` to `_workspace/temp/blender-tmp/`. This ensures:
   1. Sandboxed or restricted terminals never fail trying to write to protected user profile folders.
   2. Cleaning `_workspace/temp/` between renders never wipes compiled EEVEE shaders.
-- **`render_video.mjs`** routes Remotion bundle and frame temp files into `_workspace/temp/remotion-tmp/`. Override anytime with `--tmp <dir>` or the `REMOTION_TMP` environment variable.
+- **`render_video.mjs`** renders the video-only pass through the HyperFrames CLI into your OS temp folder (`hf-video-only-*.mp4`), muxes `--audio` with your system `ffmpeg`, then removes the temp file.
 
-### Remotion `--sequence-fallback` on Windows
-- On some Windows configurations (especially under aggressive antivirus or strict pipe/sandbox rules), Remotion's bundled FFmpeg stdin pipe inside `renderMedia` can stall or exit unexpectedly.
-- Pass **`--sequence-fallback`** to `render_video.mjs` (also triggered automatically if `renderMedia` fails):
+### HyperFrames Render Problems
+- **`HyperFrames launcher (plugin-cli.mjs) not found`:** install the `hyperframes` skill, or point `HYPERFRAMES_CLI_LAUNCHER` at its `scripts/plugin-cli.mjs`.
+- **Preflight fails:** `render_video.mjs` runs `hyperframes check --json` first; fix what it reports, or pass `--skip-check` to render anyway.
+- **Slow iteration:** use `--quality draft` while editing captions/HUD, `delivery` for the final export:
   ```powershell
   node .agents/skills/vidgen-3d-audio-qa/scripts/render_video.mjs `
-    --entry "src/index.ts" `
-    --comp "<CompId>" `
+    --project "<topic>/resources/composite" `
     --audio "<topic>/resources/master_audio.wav" `
-    --sequence-fallback `
+    --quality draft `
     --out "<topic>/contents/final-short.mp4"
   ```
-  This renders deterministic PNG frames via `renderFrames`, encodes H.264 + muxes audio via your system `ffmpeg`, and cleans up the temporary PNGs automatically.
 
 ### Portable Blender Extracted One Folder Too Deep
 - Blender's Windows ZIP contains a nested `blender-4.5.x-windows-x64/` directory. Verify that `blender.exe` sits directly at `_workspace/downloads/blender/blender.exe` (not `_workspace/downloads/blender/blender-4.5.x-windows-x64/blender.exe`), or pass `--blender <path-to-blender.exe>` to `render_blender.py`.

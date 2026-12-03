@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"accentColor","type":"color","label":"Accent Color","default":"#22D3EE"},
+    {"id":"pillLabel","type":"string","label":"Status Pill","default":"X-RAY SCAN"},
+    {"id":"caption1","type":"string","label":"Caption 1","default":"WATCH THIS"},
+    {"id":"ctaHeadline","type":"string","label":"CTA Headline","default":"FOLLOW FOR MORE"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VidGen 3D — HyperFrames 2D Compositor</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #090c12;
+        overflow: hidden;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      :root {
+        --accentColor: #22d3ee;
+      }
+
+      #root {
+        position: relative;
+        width: 720px;
+        height: 1280px;
+        background: #090c12;
+        overflow: hidden;
+      }
+
+      #eevee-plate {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+
+      /* Top-safe HUD & Progress Mini-Map (y = 6% - 16%) */
+      #hud-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      #status-pill {
+        position: absolute;
+        top: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: rgba(26, 34, 47, 0.84);
+        border: 2px solid var(--accentColor);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(34, 211, 238, 0.25);
+        color: #f8fafc;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      /* Lower-third Pop Captions (y = 68.5% - 71.5% vertical-video safe zone) */
+      #captions-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      .pop-caption {
+        position: absolute;
+        top: 69.5%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 84%;
+        text-align: center;
+        color: #ffffff;
+        font-size: 54px;
+        font-weight: 900;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        -webkit-text-stroke: 4px #090c12;
+        paint-order: stroke fill;
+        text-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+      }
+
+      /* Optional End-Card CTA */
+      #cta-card {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 32px 44px;
+        border-radius: 24px;
+        background: rgba(26, 34, 47, 0.92);
+        border: 2px solid var(--accentColor);
+        text-align: center;
+        color: #ffffff;
+        font-size: 40px;
+        font-weight: 900;
+        letter-spacing: -0.01em;
+        z-index: 30;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15"
+      data-width="720"
+      data-height="1280"
+      data-fps="30"
+    >
+      <!-- Layer 1: Rendered Blender EEVEE 3D Plate -->
+      <video
+        id="eevee-plate"
+        class="clip"
+        src="assets/plate.mp4"
+        muted
+        data-start="0"
+        data-duration="15"
+        data-track-index="0"
+      ></video>
+
+      <!-- Layer 2: Mastered 4-Layer Soundscape Audio -->
+      <audio
+        id="master-audio"
+        class="clip"
+        src="assets/master_audio.wav"
+        data-start="0"
+        data-duration="15"
+        data-track-index="1"
+      ></audio>
+
+      <!-- Layer 3: Dark-Glass HUD Overlays -->
+      <div id="hud-layer" data-track-kind="graphics">
+        <div
+          id="status-pill"
+          class="clip"
+          data-start="1.0"
+          data-duration="4.0"
+          data-track-index="2"
+          data-var-text="pillLabel"
+        >
+          X-RAY SCAN
+        </div>
+      </div>
+
+      <!-- Layer 4: Lower-Third Reels Pop Captions (y = 69.5%) -->
+      <div id="captions-layer" data-track-kind="captions">
+        <div
+          id="cap-1"
+          class="clip pop-caption"
+          data-start="0.2"
+          data-duration="2.5"
+          data-track-index="3"
+          data-var-text="caption1"
+        >
+          WATCH THIS
+        </div>
+      </div>
+
+      <!-- Layer 5: Optional End-Card CTA -->
+      <div
+        id="cta-card"
+        class="clip"
+        data-start="13.0"
+        data-duration="2.0"
+        data-track-index="4"
+        data-track-kind="graphics"
+        data-var-text="ctaHeadline"
+      >
+        FOLLOW FOR MORE
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // 3-frame overshoot pop for captions (1.13 -> 1.05 -> 1.00)
+      tl.fromTo(
+        "#cap-1",
+        { scale: 0.85, opacity: 0 },
+        { scale: 1.13, opacity: 1, duration: 0.08, ease: "power2.out" },
+        0.2
+      ).to("#cap-1", { scale: 1.0, duration: 0.08, ease: "power2.out" }, 0.28);
+
+      // Status pill entrance
+      tl.fromTo(
+        "#status-pill",
+        { y: -18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" },
+        1.0
+      );
+
+      // End-card CTA fade in
+      tl.fromTo(
+        "#cta-card",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, ease: "power2.out" },
+        13.0
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

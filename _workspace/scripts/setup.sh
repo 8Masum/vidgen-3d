@@ -4,7 +4,7 @@
 #
 # Verifies required tools (Python 3.11+, Node.js 20+, npm, FFmpeg, Blender
 # 4.2+/4.5 LTS), installs Python packages from _workspace/scripts/requirements.txt,
-# installs Remotion Studio dependencies + Headless Chromium, and downloads the
+# verifies the HyperFrames 2D compositor (hyperframes skill), and downloads the
 # CC0 3D asset library (6 Poly Haven 1K HDRIs, 6 PBR sets, 51 Kenney 3D models)
 # into _workspace/assets/.
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 
 CHECK_ONLY=0
 SKIP_PYTHON=0
-SKIP_REMOTION=0
+SKIP_HYPERFRAMES=0
 SKIP_ASSETS=0
 
 usage() {
@@ -30,7 +30,7 @@ Usage:
 Options:
   --check-only, --CheckOnly   Verify environment prerequisites without installing anything
   --skip-python               Skip installing Python packages (requirements.txt)
-  --skip-remotion             Skip installing Remotion Studio packages & Chromium
+  --skip-hyperframes          Skip the HyperFrames compositor check (--skip-remotion still works)
   --skip-assets               Skip downloading CC0 HDRIs, PBR textures & 3D models
   -h, --help                  Show this help message
 EOF
@@ -44,8 +44,8 @@ while [ "$#" -gt 0 ]; do
         --skip-python)
             SKIP_PYTHON=1
             ;;
-        --skip-remotion)
-            SKIP_REMOTION=1
+        --skip-hyperframes|--skip-remotion)
+            SKIP_HYPERFRAMES=1
             ;;
         --skip-assets)
             SKIP_ASSETS=1
@@ -67,9 +67,15 @@ done
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 REQUIREMENTS_FILE="${SCRIPT_DIR}/requirements.txt"
-REMOTION_DIR="${SCRIPT_DIR}/remotion-studio"
 ASSET_FETCHER="${SCRIPT_DIR}/fetch_cc0_assets.py"
 CATALOG_PATH="${REPO_ROOT}/_workspace/assets/CATALOG.json"
+
+hyperframes_launcher() {
+    for c in "${HYPERFRAMES_CLI_LAUNCHER:-}"              "${HOME}/.gemini/config/skills/hyperframes/scripts/plugin-cli.mjs"              "${HOME}/.claude/skills/hyperframes/scripts/plugin-cli.mjs"              "${HOME}/.agents/skills/hyperframes/scripts/plugin-cli.mjs"; do
+        if [ -n "${c}" ] && [ -f "${c}" ]; then printf '%s' "${c}"; return 0; fi
+    done
+    return 1
+}
 BLENDER_URL="https://www.blender.org/download/lts/4-5/"
 
 log_section() { printf '\n=== %s ===\n' "$1"; }
@@ -234,10 +240,10 @@ if [ "${CHECK_ONLY}" -eq 1 ]; then
         fi
     fi
 
-    if [ -d "${REMOTION_DIR}/node_modules" ]; then
-        log_ok "Remotion Studio node_modules present (${REMOTION_DIR}/node_modules)"
+    if hf="$(hyperframes_launcher)"; then
+        log_ok "HyperFrames CLI launcher present (${hf})"
     else
-        log_warn "Remotion Studio node_modules not installed yet (_workspace/scripts/remotion-studio/node_modules)"
+        log_warn "HyperFrames CLI launcher not found in ~/.gemini/config/skills, ~/.claude/skills, or ~/.agents/skills"
     fi
 
     if [ -f "${CATALOG_PATH}" ]; then
@@ -283,33 +289,17 @@ else
 fi
 
 # ==============================================================================
-# 4. Install Remotion Studio Dependencies & Headless Chromium
+# 4. Verify HyperFrames 2D Compositor
 # ==============================================================================
-if [ "${SKIP_REMOTION}" -eq 0 ]; then
-    log_section "Installing Remotion Studio Dependencies"
-    if [ "${NODE_OK}" -ne 1 ] || [ "${NPM_OK}" -ne 1 ]; then
-        log_fail "Cannot install Remotion Studio without Node.js 20+ and npm."
-        exit 1
+if [ "${SKIP_HYPERFRAMES}" -eq 0 ]; then
+    log_section "Verifying HyperFrames 2D Compositor"
+    if hf="$(hyperframes_launcher)"; then
+        log_ok "HyperFrames CLI launcher ready (${hf})"
+    else
+        log_warn "HyperFrames CLI launcher not found; install the hyperframes skill before rendering 2D composites."
     fi
-    if [ ! -f "${REMOTION_DIR}/package.json" ]; then
-        log_fail "Remotion Studio package.json not found in ${REMOTION_DIR}"
-        exit 1
-    fi
-    (
-        cd "${REMOTION_DIR}"
-        if [ -f "package-lock.json" ]; then
-            echo "  Running: npm ci (in _workspace/scripts/remotion-studio)"
-            npm ci
-        else
-            echo "  Running: npm install (in _workspace/scripts/remotion-studio)"
-            npm install
-        fi
-        echo "  Running: npx remotion browser ensure"
-        npx remotion browser ensure
-    )
-    log_ok "Remotion Studio packages and Headless Chromium ready"
 else
-    log_warn "Skipping Remotion Studio setup (--skip-remotion)"
+    log_warn "Skipping HyperFrames check (--skip-hyperframes)"
 fi
 
 # ==============================================================================

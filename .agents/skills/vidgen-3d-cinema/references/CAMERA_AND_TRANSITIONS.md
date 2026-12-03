@@ -6,7 +6,9 @@ Empirical specifications distilled from the 7-reel vertical 3D benchmark (`30.00
 
 ## 1. The 3 Camera Grammars (`CameraGrammar`)
 
-Choose one primary grammar per reel in `timeline.ts` and feed keyframes to `evaluateCamera()` / `<CameraDriver />` from `templates/cameraRig.ts`.
+Choose one primary grammar per reel in the shot list and keyframe it with `keyframe_camera_move()` in `templates/blender/cinema_vfx.py`.
+> **Engine note:** the numbers in this guide are engine-agnostic. Component and function names (e.g. `CameraDriver`, `PopCaptions`) come from the retired React/Three.js implementation; build them in Blender (`templates/blender/cinema_vfx.py`) for camera moves and HyperFrames (`templates/hyperframes/index.html`) for 2D transitions.
+
 
 | Parameter | `glider` *(Continuous Diorama — Reels 1, 3, 4, 6)* | `whip-hybrid` *(Kinetic Valley — Reel 5)* | `fast-cut` *(Retention Hybrid — Reels 2, 7)* |
 |---|---|---|---|
@@ -28,7 +30,7 @@ Choose one primary grammar per reel in `timeline.ts` and feed keyframes to `eval
 Dead static holds (`≥ 12` frozen frames) immediately break miniature-diorama immersion. Across the 7 reference reels, even quiet dialogue holds maintain continuous micro-motion.
 
 - **Rate:** **`0.15%–0.35%` per frame** (`creepSpeed: 0.0015` to `0.0035`, default `0.0022`) along the camera-to-target vector, paired with subtle perpendicular XZ parallax (`~18%` of push rate).
-- **Automatic Cap:** `cameraRig.ts` caps cumulative creep displacement at `14%` of initial distance so long holds stay cleanly framed without clipping foreground props.
+- **Cap:** keep cumulative creep displacement at `14%` of initial distance so long holds stay cleanly framed without clipping foreground props.
 - **Trigger Conditions:** Applied automatically on `"cut"` hold spans and on stationary `"smooth"` holds (`distance(kfA.pos, kfB.pos) < 0.001`). Pass `creepSpeed: 0` only when an intentional lock-off freeze gag is desired.
 
 ---
@@ -71,7 +73,7 @@ Triggered via `shakeAt` (exact impact frame) and `shakeAmp` (default `0.26` worl
 
 ## 6. All 6 Environmental & Signature Transitions
 
-Replace generic cross-dissolves with physical, world-motivated transitions from `templates/transitions.tsx` and `templates/cameraRig.ts`.
+Replace generic cross-dissolves with physical, world-motivated transitions built as Blender camera moves (`templates/blender/cinema_vfx.py`) or HyperFrames 2D transitions (`templates/hyperframes/index.html`).
 
 | # | Transition | Reference Proof | Timing (`@30 fps`) | Implementation | Best Use Case |
 |---|---|---|---|---|---|
