@@ -298,11 +298,16 @@ if ($CheckOnly) {
         }
     }
 
-    $remotionNodeModules = Join-Path $RemotionDir 'node_modules'
-    if (Test-Path $remotionNodeModules) {
-        Write-Ok "Remotion Studio node_modules present ($remotionNodeModules)"
+    $hfCandidates = @(
+        (Join-Path $env:USERPROFILE '.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs'),
+        (Join-Path $env:USERPROFILE '.claude\skills\hyperframes\scripts\plugin-cli.mjs'),
+        (Join-Path $env:USERPROFILE '.agents\skills\hyperframes\scripts\plugin-cli.mjs')
+    )
+    $hfLauncher = $hfCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($hfLauncher) {
+        Write-Ok "HyperFrames CLI launcher present ($hfLauncher)"
     } else {
-        Write-WarnMsg "Remotion Studio node_modules not installed yet (_workspace\scripts\remotion-studio\node_modules)"
+        Write-WarnMsg "HyperFrames CLI launcher not found in ~/.gemini/config/skills, ~/.claude/skills, or ~/.agents/skills"
     }
 
     if (Test-Path $CatalogPath) {
@@ -354,48 +359,23 @@ if (-not $SkipPython) {
 }
 
 # ==============================================================================
-# 4. Install Remotion Studio Dependencies & Headless Chromium
+# 4. Verify HyperFrames 2D Compositor
 # ==============================================================================
 if (-not $SkipRemotion) {
-    Write-Section "Installing Remotion Studio Dependencies"
-    if (-not $NodeOk -or -not $NpmExe) {
-        Write-Fail "Cannot install Remotion Studio without Node.js 20+ and npm."
-        exit 1
-    }
-    if (-not (Test-Path (Join-Path $RemotionDir 'package.json'))) {
-        Write-Fail "Remotion Studio package.json not found in $RemotionDir"
-        exit 1
-    }
-    Push-Location $RemotionDir
-    try {
-        if (Test-Path (Join-Path $RemotionDir 'package-lock.json')) {
-            Write-Host "  Running: npm ci (in _workspace\scripts\remotion-studio)"
-            & $NpmExe ci
-        } else {
-            Write-Host "  Running: npm install (in _workspace\scripts\remotion-studio)"
-            & $NpmExe install
-        }
-        if ($LASTEXITCODE -ne 0) {
-            Write-Fail "npm install failed with exit code $LASTEXITCODE."
-            exit $LASTEXITCODE
-        }
-
-        if (-not $NpxExe) {
-            Write-Fail "npx not found on PATH; cannot run 'npx remotion browser ensure'."
-            exit 1
-        }
-        Write-Host "  Running: npx remotion browser ensure"
-        & $NpxExe remotion browser ensure
-        if ($LASTEXITCODE -ne 0) {
-            Write-Fail "npx remotion browser ensure failed with exit code $LASTEXITCODE."
-            exit $LASTEXITCODE
-        }
-        Write-Ok "Remotion Studio packages and Headless Chromium ready"
-    } finally {
-        Pop-Location
+    Write-Section "Verifying HyperFrames 2D Compositor"
+    $hfCandidates = @(
+        (Join-Path $env:USERPROFILE '.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs'),
+        (Join-Path $env:USERPROFILE '.claude\skills\hyperframes\scripts\plugin-cli.mjs'),
+        (Join-Path $env:USERPROFILE '.agents\skills\hyperframes\scripts\plugin-cli.mjs')
+    )
+    $hfLauncher = $hfCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($hfLauncher) {
+        Write-Ok "HyperFrames CLI launcher ready ($hfLauncher)"
+    } else {
+        Write-WarnMsg "HyperFrames CLI launcher not found; install the hyperframes skill before rendering 2D composites."
     }
 } else {
-    Write-WarnMsg "Skipping Remotion Studio setup (-SkipRemotion)"
+    Write-WarnMsg "Skipping HyperFrames check (-SkipRemotion)"
 }
 
 # ==============================================================================
