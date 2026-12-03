@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Verifies required tools (Python 3.11+, Node.js 20+, npm, FFmpeg, Blender 4.2+/4.5 LTS),
-    installs Python packages from _workspace/scripts/requirements.txt, installs Remotion Studio
+    installs Python packages from _workspace/scripts/requirements.txt, verifies the HyperFrames 2D compositor,
     dependencies + Headless Chromium, and downloads the CC0 3D asset library (6 Poly Haven 1K
     HDRIs, 6 PBR texture sets, and 51 Kenney CC0 3D models) into _workspace/assets/.
 
@@ -20,7 +20,8 @@ param(
     [switch]$CheckOnly,
 
     [switch]$SkipPython,
-    [switch]$SkipRemotion,
+    [Alias('SkipRemotion')]
+    [switch]$SkipHyperFrames,
     [switch]$SkipAssets,
 
     [Alias('h')]
@@ -39,7 +40,7 @@ if ($RemainingArgs) {
         switch -Regex ($arg) {
             '^--?check[-_]?only$' { $CheckOnly = $true }
             '^--?skip[-_]?python$' { $SkipPython = $true }
-            '^--?skip[-_]?remotion$' { $SkipRemotion = $true }
+            '^--?skip[-_]?(remotion|hyperframes)$' { $SkipHyperFrames = $true }
             '^--?skip[-_]?assets$' { $SkipAssets = $true }
             '^--?h(elp)?$' { $Help = $true }
             default {
@@ -61,7 +62,7 @@ Usage:
 Options:
   -CheckOnly, --CheckOnly, --check-only   Verify environment prerequisites without installing anything
   -SkipPython, --skip-python              Skip installing Python packages (requirements.txt)
-  -SkipRemotion, --skip-remotion          Skip installing Remotion Studio packages & Chromium
+  -SkipHyperFrames, --skip-hyperframes    Skip the HyperFrames compositor check (old -SkipRemotion still works)
   -SkipAssets, --skip-assets              Skip downloading CC0 HDRIs, PBR textures & 3D models
   -Help, --help                           Show this help message
 "@
@@ -72,7 +73,6 @@ Options:
 $ScriptsDir       = $PSScriptRoot
 $RepoRoot         = (Resolve-Path (Join-Path $ScriptsDir '..\..')).Path
 $RequirementsFile = Join-Path $ScriptsDir 'requirements.txt'
-$RemotionDir      = Join-Path $ScriptsDir 'remotion-studio'
 $AssetFetcher     = Join-Path $ScriptsDir 'fetch_cc0_assets.py'
 $PortableBlender  = Join-Path $RepoRoot '_workspace\downloads\blender\blender.exe'
 $CatalogPath      = Join-Path $RepoRoot '_workspace\assets\CATALOG.json'
@@ -361,7 +361,7 @@ if (-not $SkipPython) {
 # ==============================================================================
 # 4. Verify HyperFrames 2D Compositor
 # ==============================================================================
-if (-not $SkipRemotion) {
+if (-not $SkipHyperFrames) {
     Write-Section "Verifying HyperFrames 2D Compositor"
     $hfCandidates = @(
         (Join-Path $env:USERPROFILE '.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs'),
@@ -375,7 +375,7 @@ if (-not $SkipRemotion) {
         Write-WarnMsg "HyperFrames CLI launcher not found; install the hyperframes skill before rendering 2D composites."
     }
 } else {
-    Write-WarnMsg "Skipping HyperFrames check (-SkipRemotion)"
+    Write-WarnMsg "Skipping HyperFrames check (-SkipHyperFrames)"
 }
 
 # ==============================================================================
